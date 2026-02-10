@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>¿Quieres ser mi San Valentín?</title>
+<style>
+  :root{
+    --bg1:#ffd6e0;
+    --bg2:#fff1f6;
+    --accent:#ff6b9a;
+    --text:#3b2b2b;
+  }
+  html,body{height:100%;margin:0;font-family: "Helvetica Neue", Arial, sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:var(--text);}
+  .container{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;}
+  .card{background:rgba(255,255,255,0.85);backdrop-filter: blur(6px);border-radius:20px;padding:28px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.08);}
+  h1{margin:0 0 12px;font-size:22px;color:var(--accent);}
+  p.question{font-size:20px;margin:6px 0 20px;}
+  .buttons{display:flex;gap:14px;justify-content:center;align-items:center;}
+  .btn{
+    padding:12px 22px;border-radius:12px;border:2px solid transparent;font-weight:700;cursor:pointer;font-size:18px;transition:all 220ms ease;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+  }
+  .btn-yes{background:linear-gradient(90deg,#fff 0%, #ffeef6 100%);color:var(--accent);border-color:rgba(255,107,154,0.25);}
+  .btn-no{background:linear-gradient(90deg,#fff 0%, #fff6f8 100%);color:#b33b5a;border-color:rgba(179,59,90,0.12);}
+  .btn:active{transform:translateY(2px);box-shadow:0 4px 12px rgba(0,0,0,0.06);}
+  /* Erase animation controlled by width */
+  .no-wrapper{overflow:hidden;border-radius:12px;display:inline-block;transition:width 400ms ease;}
+  .no-inner{display:inline-block;padding:12px 22px;white-space:nowrap;}
+  .final-screen{display:none;flex-direction:column;align-items:center;gap:12px;padding-top:8px;}
+  .final-screen.show{display:flex;}
+  .snoopy-img{width:180px;height:180px;object-fit:contain;border-radius:12px;}
+  .final-text{font-size:20px;color:var(--text);font-weight:700;}
+  .small{font-size:13px;color:#6b4b4b;margin-top:8px;}
+  @media (max-width:420px){
+    .card{padding:20px;border-radius:16px;}
+    .btn{font-size:16px;padding:10px 16px;}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" role="main" aria-labelledby="title">
+      <h1 id="title">Día de San Valentín</h1>
+      <p class="question">¿Quieres ser mi San Valentín?</p>
+
+      <div class="buttons" aria-live="polite">
+        <button id="yesBtn" class="btn btn-yes">Sí</button>
+
+        <!-- Envoltorio para controlar el "borrado" progresivo -->
+        <div id="noWrapper" class="no-wrapper" style="width:86px;">
+          <div id="noInner" class="no-inner">
+            <button id="noBtn" class="btn btn-no">No</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="final" class="final-screen" aria-hidden="true">
+        <!-- Reemplaza snoopy-placeholder.png por tu imagen con licencia -->
+        <img id="snoopyImg" class="snoopy-img" src="snoopy-placeholder.png" alt="Snoopy romántico" />
+        <div class="final-text">Te amo mi amor, nos vemos en Viña</div>
+        <div class="small">Gracias por aceptar este pequeño juego 💖</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const noWrapper = document.getElementById('noWrapper');
+  const final = document.getElementById('final');
+
+  // Estado de borrado: ancho inicial y pasos
+  const initialWidth = 86; // px, coincide con botón + padding
+  let currentWidth = initialWidth;
+  const step = 18; // px que se reduce por cada click
+  let disabled = false;
+
+  // Cada vez que se presiona "No" se reduce el ancho (se "borra" más)
+  noBtn.addEventListener('click', (e) => {
+    if (disabled) return;
+    // animación de retroalimentación
+    noBtn.animate([{ transform: 'scale(0.98)' }, { transform: 'scale(1)' }], { duration: 160 });
+
+    currentWidth = Math.max(0, currentWidth - step);
+    noWrapper.style.width = currentWidth + 'px';
+
+    // Si ya quedó en 0, ocultamos el wrapper y dejamos solo Sí
+    if (currentWidth <= 0) {
+      // pequeña pausa para que la animación termine
+      setTimeout(() => {
+        noWrapper.style.display = 'none';
+        // Aseguramos que el botón Sí esté activo y visible
+        yesBtn.focus();
+      }, 300);
+    }
+  });
+
+  // Si el usuario presiona Sí, mostramos la pantalla final con el mensaje
+  yesBtn.addEventListener('click', () => {
+    // Evitar doble clicks
+    if (disabled) return;
+    disabled = true;
+
+    // Pequeña animación de aceptación
+    yesBtn.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0)' }], { duration: 420 });
+
+    // Mostrar pantalla final
+    setTimeout(() => {
+      final.classList.add('show');
+      final.setAttribute('aria-hidden', 'false');
+      // Opcional: ocultar la pregunta y botones
+      document.querySelector('.buttons').style.display = 'none';
+      document.querySelector('.question').style.display = 'none';
+    }, 420);
+  });
+
+  // Accesibilidad: permitir teclado
+  noBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); noBtn.click(); }
+  });
+  yesBtn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); yesBtn.click(); }
+  });
+</script>
+</body>
+</html>
